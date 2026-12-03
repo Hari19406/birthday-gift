@@ -22,7 +22,8 @@
   #gate .hint{position:absolute;left:0;right:0;bottom:26px;margin:0;text-align:center;font-size:17px;color:#ffd9e8;transition:opacity .5s}
   #gate.done .wish,#gate.done .hint{opacity:0}
   #gate .cake{position:absolute;left:25px;top:430px;width:340px;height:345px}
-  #gate .cdl{position:absolute;width:44px;padding:0;border:0;background:transparent;cursor:pointer}
+  #gate .cdl{position:absolute;width:44px;padding:0;border:0;background:transparent;pointer-events:none}
+  #gate.tap .cdl{pointer-events:auto;cursor:pointer}
   #gate .cdl:focus-visible{outline:2px solid #ffd9e8;outline-offset:2px;border-radius:10px}
   #gate .top{position:relative;width:44px;height:44px;display:flex;align-items:flex-end;justify-content:center}
   #gate .halo{position:absolute;left:-8px;top:-14px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,110,.5) 0%,rgba(255,170,90,.18) 45%,rgba(255,170,90,0) 70%);animation:glow 1.6s ease-in-out infinite alternate}
@@ -322,13 +323,13 @@
         lvl += ((hit ? 1 : Math.min(.4, rms / (base * 2.2 + 0.012) * .4)) - lvl) * .3;
         mic.style.background = 'linear-gradient(90deg,rgba(255,150,190,.55) ' + Math.round(lvl * 100) + '%,rgba(255,255,255,.08) ' + Math.round(lvl * 100) + '%)';
         cool -= dt;
-        if (hit){ acc += dt; if (acc > 150 && cool <= 0){ acc = 0; cool = 1500; cake.querySelectorAll('.cdl:not(.out)').forEach((c, i) => setTimeout(() => blow(c), i * 110)); } }
+        if (hit){ acc += dt; if (acc > 150 && cool <= 0){ acc = 0; cool = 1500; cake.querySelectorAll('.cdl:not(.out)').forEach(c => blow(c)); } }
         else acc = Math.max(0, acc - dt * 2);
         if (cake.querySelector('.cdl:not(.out)')) requestAnimationFrame(listen);
         else { st.getTracks().forEach(t => t.stop()); ac.close(); }
       })(last);
     } catch (err) {
-      mic.textContent = 'mic not available here, tap the candles instead'; mic.disabled = true;
+      mic.textContent = 'mic not available here, tap the candles instead'; mic.disabled = true; gate.classList.add('tap');
     }
   });
   function confetti(){
