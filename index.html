@@ -322,7 +322,7 @@
         lvl += ((hit ? 1 : Math.min(.4, rms / (base * 2.2 + 0.012) * .4)) - lvl) * .3;
         mic.style.background = 'linear-gradient(90deg,rgba(255,150,190,.55) ' + Math.round(lvl * 100) + '%,rgba(255,255,255,.08) ' + Math.round(lvl * 100) + '%)';
         cool -= dt;
-        if (hit){ acc += dt; if (acc > 250 && cool <= 0){ acc = 0; cool = 500; const lit = cake.querySelectorAll('.cdl:not(.out)'); if (lit.length) blow(lit[Math.floor(Math.random() * lit.length)]); } }
+        if (hit){ acc += dt; if (acc > 150 && cool <= 0){ acc = 0; cool = 1500; cake.querySelectorAll('.cdl:not(.out)').forEach((c, i) => setTimeout(() => blow(c), i * 110)); } }
         else acc = Math.max(0, acc - dt * 2);
         if (cake.querySelector('.cdl:not(.out)')) requestAnimationFrame(listen);
         else { st.getTracks().forEach(t => t.stop()); ac.close(); }
