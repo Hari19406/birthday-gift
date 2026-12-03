@@ -295,20 +295,35 @@
     try {
       const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
       const ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
-      const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(st).connect(an);
-      const buf = new Float32Array(an.fftSize); let acc = 0, last = performance.now(), base = 0.004, cool = 0, lvl = 0;
+      const an = ac.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; ac.createMediaStreamSource(st).connect(an);
+      const N = an.frequencyBinCount, hz = ac.sampleRate / an.fftSize, bin = f => Math.max(1, Math.round(f / hz));
+      const buf = new Float32Array(an.fftSize), db = new Float32Array(N), pw = new Float32Array(N), sm = new Float32Array(N);
+      const b0 = bin(40), bLo = bin(400), bHi = bin(4000), bTon = bin(2000);
+      let acc = 0, last = performance.now(), base = 0.004, cool = 0, lvl = 0;
       mic.textContent = '🌬️ now blow gently at your phone…'; mic.disabled = true;
       (function listen(now){
         an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v;
         const rms = Math.sqrt(sum / buf.length), dt = now - last; last = now;
-        // relative to the room's own noise, so it works on any phone mic
-        const hit = rms > base * 2.2 + 0.012;
-        if (!hit) base += (rms - base) * Math.min(1, dt / 1500);
-        lvl += (Math.min(1, rms / (base * 2.2 + 0.012)) - lvl) * .3;
+        an.getFloatFrequencyData(db);
+        for (let i = 0; i < N; i++){ pw[i] = Math.pow(10, db[i] / 10); sm[i] += (pw[i] - sm[i]) * .35; }
+        // a blow is rushing air: noisy (not a voice/music pitch), mostly low frequencies, steady
+        let lo = 0, tot = 0; for (let i = b0; i <= bHi; i++){ tot += sm[i]; if (i <= bLo) lo += sm[i]; }
+        const lowRatio = lo / (tot || 1);
+        let dev = 0, n = 0;
+        for (let i = b0 + 20; i < bTon; i++){
+          let m = 0; for (let k = -20; k <= 20; k++) m += sm[i + k]; m /= 41;
+          const d = 10 * Math.log10((sm[i] + 1e-20) / (m + 1e-20)); dev += d * d; n++;
+        }
+        const rough = Math.sqrt(dev / (n || 1));
+        const loud = rms > base * 2.2 + 0.012;
+        const hit = loud && lowRatio > .6 && rough < 4;
+        if (!loud) base += (rms - base) * Math.min(1, dt / 1500);
+        window.__mic = { rms, lowRatio, rough, hit };
+        lvl += ((hit ? 1 : Math.min(.4, rms / (base * 2.2 + 0.012) * .4)) - lvl) * .3;
         mic.style.background = 'linear-gradient(90deg,rgba(255,150,190,.55) ' + Math.round(lvl * 100) + '%,rgba(255,255,255,.08) ' + Math.round(lvl * 100) + '%)';
         cool -= dt;
-        if (hit){ acc += dt; if (acc > 110 && cool <= 0){ acc = 0; cool = 450; const lit = cake.querySelectorAll('.cdl:not(.out)'); if (lit.length) blow(lit[Math.floor(Math.random() * lit.length)]); } }
-        else acc = Math.max(0, acc - dt);
+        if (hit){ acc += dt; if (acc > 250 && cool <= 0){ acc = 0; cool = 500; const lit = cake.querySelectorAll('.cdl:not(.out)'); if (lit.length) blow(lit[Math.floor(Math.random() * lit.length)]); } }
+        else acc = Math.max(0, acc - dt * 2);
         if (cake.querySelector('.cdl:not(.out)')) requestAnimationFrame(listen);
         else { st.getTracks().forEach(t => t.stop()); ac.close(); }
       })(last);
