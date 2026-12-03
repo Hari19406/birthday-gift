@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Birthday Lily Bouquet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;
+    background:radial-gradient(ellipse at 50% 0%,#0d1540 0%,#03040d 60%,#000 100%)}
+  #c{position:fixed;inset:0;display:block;width:100vw;height:100vh;height:100dvh;cursor:grab}
+  #bg{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block}
+  #bgPick{position:fixed;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:6px;z-index:1}
+  #bgPick button{font:14px Georgia,serif;color:#ffd9e8;background:#ffffff14;border:1px solid #ffc6da55;border-radius:18px;padding:8px 14px;min-height:40px;cursor:pointer;backdrop-filter:blur(6px)}
+  #bgPick button.on{background:#ffc6da33;border-color:#ffc6da}
+  canvas:active{cursor:grabbing}
+  #gate{position:fixed;inset:0;overflow:hidden;transition:opacity 1s;z-index:3;user-select:none;-webkit-user-select:none;font-family:'Cormorant Garamond',Georgia,serif;color:#ffe9f1}
+  #gate .stage{position:absolute;left:50%;top:50%;width:390px;height:844px;transform-origin:50% 50%}
+  #gate .wish{position:absolute;left:0;right:0;top:128px;text-align:center;transition:opacity .6s}
+  #gate .wish b{display:block;font:400 58px/1.05 'Great Vibes',cursive;color:#fff;text-shadow:0 0 22px rgba(255,120,170,.55)}
+  #gate .wish i{display:block;margin-top:10px;font-size:18px;color:#ffd9e8}
+  #gate .hint{position:absolute;left:0;right:0;bottom:26px;margin:0;text-align:center;font-size:17px;color:#ffd9e8;transition:opacity .5s}
+  #gate.done .wish,#gate.done .hint{opacity:0}
+  #gate .cake{position:absolute;left:25px;top:430px;width:340px;height:345px}
+  #gate .cdl{position:absolute;width:44px;padding:0;border:0;background:transparent;cursor:pointer}
+  #gate .cdl:focus-visible{outline:2px solid #ffd9e8;outline-offset:2px;border-radius:10px}
+  #gate .top{position:relative;width:44px;height:44px;display:flex;align-items:flex-end;justify-content:center}
+  #gate .halo{position:absolute;left:-8px;top:-14px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,110,.5) 0%,rgba(255,170,90,.18) 45%,rgba(255,170,90,0) 70%);animation:glow 1.6s ease-in-out infinite alternate}
+  @keyframes glow{to{opacity:.6;transform:scale(.9)}}
+  #gate .fl{position:relative;width:13px;height:28px;margin-bottom:1px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 78%,#fff 0%,#fff6c8 22%,#ffd060 48%,#ff9a2e 74%,rgba(255,120,40,0) 100%);box-shadow:0 0 14px 4px rgba(255,190,90,.55);animation:flick .18s ease-in-out infinite alternate;transform-origin:50% 100%}
+  #gate .fl::after{content:'';position:absolute;left:4px;bottom:1px;width:5px;height:6px;border-radius:50%;background:radial-gradient(circle,rgba(120,170,255,.9),rgba(120,170,255,0))}
+  @keyframes flick{to{transform:scale(.9,1.07) rotate(2deg)}}
+  #gate .smoke{position:absolute;left:16px;bottom:2px;width:12px;height:22px;border-radius:50%;background:radial-gradient(ellipse,rgba(235,230,245,.7),rgba(235,230,245,0) 70%);opacity:0}
+  #gate .out .halo,#gate .out .fl{display:none}
+  #gate .out .smoke{animation:smoke 1.8s ease-out forwards}
+  @keyframes smoke{0%{opacity:.75;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-40px) scale(1.8)}}
+  #gate .wick{width:2px;height:6px;background:#2b2020;margin:0 auto}
+  #gate .body{position:relative;width:12px;margin:0 auto;border-radius:3px 3px 2px 2px;background:repeating-linear-gradient(160deg,#fff8f0 0 6px,#f2a1bf 6px 12px);box-shadow:inset -3px 0 4px rgba(120,30,60,.25),inset 2px 0 3px rgba(255,255,255,.6)}
+  #gate .body::before{content:'';position:absolute;left:-1px;top:-2px;width:14px;height:6px;border-radius:6px 6px 3px 3px;background:#fff8f0}
+  #gate .body::after{content:'';position:absolute;right:-1px;top:2px;width:4px;height:12px;border-radius:0 0 3px 3px;background:#fff8f0}
+  #gate .reveal{position:absolute;left:0;right:0;top:92px;display:flex;flex-direction:column;align-items:center;opacity:0;transition:opacity 1s .4s;pointer-events:none}
+  #gate.done .reveal{opacity:1}
+  #gate .reveal .hp{display:block;font:600 20px 'Cormorant Garamond',Georgia,serif;letter-spacing:.48em;padding-left:.48em;color:#f3d58a;text-shadow:0 0 12px #f3d58a77}
+  #gate .reveal b{display:inline-block;margin-top:-4px;font:400 96px/1.05 'Great Vibes',cursive;padding:0 12px 10px;color:transparent;
+    background:linear-gradient(100deg,#fff4d2 0%,#f3d58a 25%,#ffc9dc 50%,#f3d58a 75%,#fff4d2 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+    filter:drop-shadow(0 0 14px rgba(255,120,170,.55));animation:shine 4s linear infinite}
+  @keyframes shine{to{background-position:220% 0}}
+  #gate .reveal svg{margin-top:-6px}
+  #gate canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #gate .tapnote{position:absolute;left:0;right:0;bottom:24px;margin:0;text-align:center;font-size:18px;font-style:italic;color:#ffe3ee;opacity:0;pointer-events:none;transition:opacity .8s 2.2s}
+  #gate.done .tapnote{opacity:1;animation:pulse 1.8s ease-in-out 3s infinite}
+  @keyframes pulse{50%{opacity:.45}}
+  #gate.done{cursor:pointer}
+  #gate .mic{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);min-height:44px;padding:10px 18px;border-radius:22px;border:1px solid rgba(255,198,218,.6);background:rgba(255,255,255,.08);color:#ffe3ee;font:17px 'Cormorant Garamond',Georgia,serif;cursor:pointer;white-space:nowrap;transition:opacity .5s}
+  #gate .mic:disabled{cursor:default;opacity:.8}
+  #gate.done .mic{opacity:0;pointer-events:none}
+  #title{position:fixed;left:0;right:0;top:max(4vh,18px);text-align:center;pointer-events:none;opacity:0;transform:translateY(12px);transition:opacity 1.4s,transform 1.4s;z-index:1}
+  #title.show{opacity:1;transform:none}
+  #title h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(44px,12vw,70px);margin:0;color:#fff;line-height:1.05;text-shadow:0 0 22px #ff6aa8aa}
+  #title div{font-family:'Great Vibes',cursive;font-size:clamp(30px,8vw,44px);color:#ffc6da;text-shadow:0 0 14px #ff6aa877}
+  .btn{font:15px Georgia,serif;border:1px solid #ffc6da77;background:#ffffff10;color:#ffd9e8;border-radius:24px;padding:11px 20px;cursor:pointer;backdrop-filter:blur(6px)}
+  #noteBtn{position:fixed;left:50%;bottom:max(4vh,18px);transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity 1s;z-index:1}
+  #noteBtn.show{opacity:1;pointer-events:auto}
+  #replay{position:fixed;right:12px;bottom:max(4vh,18px);font-size:13px;padding:9px 12px;opacity:0;pointer-events:none;transition:opacity 1s;z-index:1}
+  #replay.show{opacity:.75;pointer-events:auto}
+  #hint{position:fixed;left:0;right:0;bottom:calc(max(4vh,18px) + 58px);text-align:center;font:13px Georgia,serif;color:#ffd9e8;opacity:0;transition:opacity 1s;pointer-events:none}
+  #hint.show{opacity:.6}
+  #card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000a;opacity:0;pointer-events:none;transition:opacity .6s;z-index:2;padding:24px}
+  #card.show{opacity:1;pointer-events:auto}
+  #card .paper{max-width:330px;width:100%;background:linear-gradient(160deg,#e9f8fb,#c9edf6);border-radius:16px;padding:28px 24px 22px;
+    box-shadow:0 0 40px #ff9cc455;color:#6d2a4b;font-family:Georgia,serif;text-align:center;transform:translateY(16px);transition:transform .6s}
+  #card.show .paper{transform:none}
+  #card h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:42px;margin:0;color:#e2588f}
+  #card .to{font-family:'Great Vibes',cursive;font-size:28px;color:#4f7f93;margin:2px 0 14px}
+  #card .msg{font-size:16px;line-height:1.55;margin:0 0 16px;white-space:pre-line}
+  #card .from{font-family:'Great Vibes',cursive;font-size:26px;color:#e2588f}
+  #card button{font:13px Georgia,serif;border:1px solid #e2588f66;background:transparent;color:#e2588f;border-radius:20px;padding:8px 18px;margin-top:16px;cursor:pointer}
+  @media (prefers-reduced-motion:reduce){#gate .fl,#gate .halo,#gate .reveal b{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="c"></canvas>
+
+<div id="hint">drag to turn · tap for hearts</div>
+<button class="btn" id="replay">↺</button>
+<div id="gate">
+  <div class="stage">
+    <svg viewBox="0 0 390 70" width="390" height="70" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<path d="M-4 8 Q195 50 394 8" stroke="#ffffff" stroke-opacity=".35" fill="none"/>
+<path d="M-2.0 9.7 L22.0 12.7 L10.0 33.7 Z" fill="#f3a6c2" opacity=".92"/>
+<path d="M31.5 18.5 L55.5 21.5 L43.5 42.5 Z" fill="#fff6ee" opacity=".92"/>
+<path d="M65.0 26.3 L89.0 29.3 L77.0 50.3 Z" fill="#d9b46a" opacity=".92"/>
+<path d="M98.5 32.7 L122.5 35.7 L110.5 56.7 Z" fill="#e7809f" opacity=".92"/>
+<path d="M132.0 37.3 L156.0 40.3 L144.0 61.3 Z" fill="#9fdcec" opacity=".92"/>
+<path d="M165.5 39.7 L189.5 42.7 L177.5 63.7 Z" fill="#f3a6c2" opacity=".92"/>
+<path d="M199.0 39.7 L223.0 42.7 L211.0 63.7 Z" fill="#fff6ee" opacity=".92"/>
+<path d="M232.5 37.4 L256.5 40.4 L244.5 61.4 Z" fill="#d9b46a" opacity=".92"/>
+<path d="M266.0 33.0 L290.0 36.0 L278.0 57.0 Z" fill="#e7809f" opacity=".92"/>
+<path d="M299.5 26.6 L323.5 29.6 L311.5 50.6 Z" fill="#9fdcec" opacity=".92"/>
+<path d="M333.0 18.8 L357.0 21.8 L345.0 42.8 Z" fill="#f3a6c2" opacity=".92"/>
+<path d="M366.5 10.1 L390.5 13.1 L378.5 34.1 Z" fill="#fff6ee" opacity=".92"/>
+</svg>
+    <div class="wish"><b>make a wish…</b><i>close your eyes, then blow out the candles</i></div>
+    <div class="reveal"><span class="hp">HAPPY</span><b>Birthday</b><svg viewBox="0 0 200 20" width="200" height="20" aria-hidden="true" style="margin-top: -6px">
+<path d="M8 10 H82 M118 10 H192" stroke="#f3d58a" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>
+<circle cx="4" cy="10" r="2" fill="#f3d58a"/><circle cx="196" cy="10" r="2" fill="#f3d58a"/>
+<path d="M100 16 C 92 10, 88 4, 94 3 C 97 2.5, 99 4.5, 100 6.5 C 101 4.5, 103 2.5, 106 3 C 112 4, 108 10, 100 16 Z" fill="#f3a6c2"/>
+</svg></div>
+    <div class="cake"><svg viewBox="0 0 340 345" width="340" height="345" aria-hidden="true" style="display: block; overflow: visible">
+<defs>
+<linearGradient id="rv" x1="0" x2="1"><stop offset="0" stop-color="#5a0614"/><stop offset=".22" stop-color="#8e1226"/><stop offset=".5" stop-color="#b01d33"/><stop offset=".78" stop-color="#8a1124"/><stop offset="1" stop-color="#4e0410"/></linearGradient>
+<linearGradient id="cr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#f0e4d2"/></linearGradient>
+<linearGradient id="crs" x1="0" x2="1"><stop offset="0" stop-color="#e9dcc8"/><stop offset=".45" stop-color="#fffaf2"/><stop offset="1" stop-color="#dccbb3"/></linearGradient>
+<radialGradient id="ch" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff8a98"/><stop offset=".45" stop-color="#d0102e"/><stop offset="1" stop-color="#5c000e"/></radialGradient>
+<linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#d9d6e4"/><stop offset=".4" stop-color="#ffffff"/><stop offset="1" stop-color="#c9c4d8"/></linearGradient>
+<linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#b8893e"/><stop offset=".5" stop-color="#f3d58a"/><stop offset="1" stop-color="#a87a32"/></linearGradient>
+<radialGradient id="bl" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff0f5"/><stop offset=".6" stop-color="#f6a9c4"/><stop offset="1" stop-color="#e0729c"/></radialGradient>
+</defs>
+<ellipse cx="170" cy="338" rx="120" ry="7" fill="#000000" opacity=".35"/>
+<path d="M140 300 L200 300 L214 334 L126 334 Z" fill="url(#st)"/>
+<ellipse cx="170" cy="334" rx="46" ry="6" fill="url(#st)"/>
+<ellipse cx="170" cy="294" rx="166" ry="17" fill="url(#gd)"/>
+<ellipse cx="170" cy="291" rx="163" ry="15" fill="url(#st)"/>
+<ellipse cx="170" cy="289" rx="140" ry="9" fill="#ffffff" opacity=".6"/>
+<rect x="38" y="196" width="264" height="92" rx="9" fill="url(#rv)"/>
+<rect x="38" y="222" width="264" height="7" fill="url(#crs)"/>
+<rect x="38" y="252" width="264" height="7" fill="url(#crs)"/>
+<rect x="102.5" y="208.7" width="12.3" height="1.4" rx="1" fill="#fff3e6" opacity="0.13"/>
+<rect x="143.6" y="277.1" width="18.8" height="2.2" rx="1" fill="#fff3e6" opacity="0.16"/>
+<rect x="177.1" y="223.2" width="8.8" height="1.3" rx="1" fill="#fff3e6" opacity="0.16"/>
+<rect x="274.0" y="269.6" width="18.9" height="2.2" rx="1" fill="#fff3e6" opacity="0.15"/>
+<rect x="120.8" y="252.7" width="17.7" height="2.3" rx="1" fill="#fff3e6" opacity="0.28"/>
+<rect x="65.5" y="250.9" width="16.7" height="1.9" rx="1" fill="#fff3e6" opacity="0.15"/>
+<rect x="161.4" y="207.5" width="21.0" height="2.3" rx="1" fill="#fff3e6" opacity="0.22"/>
+<rect x="118.5" y="276.3" width="15.2" height="2.3" rx="1" fill="#fff3e6" opacity="0.27"/>
+<rect x="170.1" y="234.8" width="15.6" height="1.8" rx="1" fill="#fff3e6" opacity="0.15"/>
+<rect x="119.7" y="268.3" width="6.7" height="1.3" rx="1" fill="#fff3e6" opacity="0.23"/>
+<rect x="113.5" y="244.9" width="13.5" height="1.6" rx="1" fill="#fff3e6" opacity="0.30"/>
+<rect x="92.5" y="234.7" width="9.2" height="2.0" rx="1" fill="#fff3e6" opacity="0.17"/>
+<rect x="132.2" y="262.7" width="11.1" height="1.9" rx="1" fill="#fff3e6" opacity="0.28"/>
+<rect x="69.0" y="205.2" width="9.7" height="2.2" rx="1" fill="#fff3e6" opacity="0.23"/>
+<rect x="102.9" y="227.8" width="8.8" height="1.8" rx="1" fill="#fff3e6" opacity="0.13"/>
+<rect x="216.9" y="275.3" width="21.3" height="2.2" rx="1" fill="#fff3e6" opacity="0.29"/>
+<rect x="48.5" y="224.3" width="21.5" height="2.2" rx="1" fill="#fff3e6" opacity="0.19"/>
+<rect x="277.9" y="252.1" width="19.1" height="1.6" rx="1" fill="#fff3e6" opacity="0.15"/>
+<rect x="154.1" y="211.5" width="12.1" height="2.5" rx="1" fill="#fff3e6" opacity="0.18"/>
+<rect x="46.3" y="203.8" width="8.7" height="2.2" rx="1" fill="#fff3e6" opacity="0.19"/>
+<rect x="116.0" y="208.2" width="21.7" height="1.8" rx="1" fill="#fff3e6" opacity="0.16"/>
+<rect x="58.7" y="204.6" width="8.7" height="2.1" rx="1" fill="#fff3e6" opacity="0.15"/>
+<rect x="54.1" y="241.2" width="10.0" height="2.5" rx="1" fill="#fff3e6" opacity="0.14"/>
+<rect x="175.3" y="265.0" width="12.5" height="2.5" rx="1" fill="#fff3e6" opacity="0.21"/>
+<rect x="104.0" y="234.5" width="6.6" height="1.7" rx="1" fill="#fff3e6" opacity="0.16"/>
+<rect x="264.5" y="269.8" width="14.0" height="1.2" rx="1" fill="#fff3e6" opacity="0.17"/>
+<path d="M38 203 V197 Q38 194 42 194 H298 Q302 194 302 197 V203 L300.0 203 C300.0 217.0 291.5 217.0 291.5 203 Q289.5 206 287.5 203 L285.5 203 C285.5 225.0 277.1 225.0 277.1 203 Q273.4 206 269.8 203 L267.8 203 C267.8 213.0 259.9 213.0 259.9 203 Q258.3 206 256.7 203 L254.7 203 C254.7 231.0 242.1 231.0 242.1 203 Q239.2 206 236.3 203 L234.3 203 C234.3 219.0 221.3 219.0 221.3 203 Q218.8 206 216.3 203 L214.3 203 C214.3 215.0 201.9 215.0 201.9 203 Q198.8 206 195.6 203 L193.6 203 C193.6 227.0 181.9 227.0 181.9 203 Q178.5 206 175.2 203 L173.2 203 C173.2 212.0 163.2 212.0 163.2 203 Q161.5 206 159.7 203 L157.7 203 C157.7 221.0 149.5 221.0 149.5 203 Q145.8 206 142.1 203 L140.1 203 C140.1 217.0 127.7 217.0 127.7 203 Q123.9 206 120.1 203 L118.1 203 C118.1 225.0 109.1 225.0 109.1 203 Q105.9 206 102.8 203 L100.8 203 C100.8 213.0 89.0 213.0 89.0 203 Q85.9 206 82.8 203 L80.8 203 C80.8 231.0 68.9 231.0 68.9 203 Q66.1 206 63.2 203 L61.2 203 C61.2 219.0 50.3 219.0 50.3 203 Q47.1 206 43.9 203 L38 203 Z" fill="url(#cr)"/>
+<path d="M46 197 H294" stroke="#ffffff" stroke-width="2" opacity=".8" stroke-linecap="round"/>
+<rect x="84" y="116" width="172" height="84" rx="8" fill="url(#rv)"/>
+<rect x="84" y="140" width="172" height="6" fill="url(#crs)"/>
+<rect x="84" y="166" width="172" height="6" fill="url(#crs)"/>
+<rect x="131.9" y="190.1" width="17.4" height="1.3" rx="1" fill="#fff3e6" opacity="0.29"/>
+<rect x="240.0" y="170.8" width="5.6" height="2.1" rx="1" fill="#fff3e6" opacity="0.14"/>
+<rect x="241.1" y="170.7" width="5.8" height="1.4" rx="1" fill="#fff3e6" opacity="0.23"/>
+<rect x="178.8" y="176.7" width="17.1" height="1.4" rx="1" fill="#fff3e6" opacity="0.12"/>
+<rect x="233.9" y="121.0" width="16.4" height="1.3" rx="1" fill="#fff3e6" opacity="0.27"/>
+<rect x="212.1" y="186.7" width="12.2" height="2.1" rx="1" fill="#fff3e6" opacity="0.16"/>
+<rect x="194.8" y="145.1" width="16.6" height="2.0" rx="1" fill="#fff3e6" opacity="0.20"/>
+<rect x="172.1" y="122.0" width="5.4" height="1.8" rx="1" fill="#fff3e6" opacity="0.21"/>
+<rect x="224.9" y="166.2" width="6.8" height="1.6" rx="1" fill="#fff3e6" opacity="0.26"/>
+<rect x="171.6" y="120.8" width="15.9" height="2.0" rx="1" fill="#fff3e6" opacity="0.14"/>
+<rect x="174.8" y="149.0" width="15.2" height="1.5" rx="1" fill="#fff3e6" opacity="0.16"/>
+<rect x="165.9" y="193.4" width="6.2" height="1.3" rx="1" fill="#fff3e6" opacity="0.23"/>
+<rect x="228.1" y="158.9" width="10.6" height="2.1" rx="1" fill="#fff3e6" opacity="0.26"/>
+<rect x="100.4" y="187.0" width="7.5" height="1.5" rx="1" fill="#fff3e6" opacity="0.27"/>
+<rect x="155.9" y="180.7" width="7.2" height="2.1" rx="1" fill="#fff3e6" opacity="0.15"/>
+<rect x="113.3" y="157.6" width="9.4" height="1.7" rx="1" fill="#fff3e6" opacity="0.28"/>
+<path d="M84 122 V117 Q84 114 88 114 H252 Q256 114 256 117 V122 L254.0 122 C254.0 134.0 242.7 134.0 242.7 122 Q241.2 125 239.7 122 L237.7 122 C237.7 142.0 228.8 142.0 228.8 122 Q226.0 125 223.1 122 L221.1 122 C221.1 131.0 211.2 131.0 211.2 122 Q207.9 125 204.6 122 L202.6 122 C202.6 146.0 192.7 146.0 192.7 122 Q191.0 125 189.3 122 L187.3 122 C187.3 136.0 178.9 136.0 178.9 122 Q175.2 125 171.6 122 L169.6 122 C169.6 132.0 160.5 132.0 160.5 122 Q157.1 125 153.6 122 L151.6 122 C151.6 140.0 138.7 140.0 138.7 122 Q135.7 125 132.6 122 L130.6 122 C130.6 134.0 119.5 134.0 119.5 122 Q116.5 125 113.5 122 L111.5 122 C111.5 142.0 102.6 142.0 102.6 122 Q98.8 125 95.0 122 L93.0 122 C93.0 131.0 84.0 131.0 84.0 122 Q80.2 125 76.4 122 L84 122 Z" fill="url(#cr)"/>
+<path d="M92 115 H248" stroke="#ffffff" stroke-width="2" opacity=".8" stroke-linecap="round"/>
+<circle cx="48.0" cy="196" r="8" fill="url(#cr)"/><path d="M42.8 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="72.4" cy="196" r="8" fill="url(#cr)"/><path d="M67.2 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="96.8" cy="196" r="8" fill="url(#cr)"/><path d="M91.6 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="121.19999999999999" cy="196" r="8" fill="url(#cr)"/><path d="M116.0 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="145.6" cy="196" r="8" fill="url(#cr)"/><path d="M140.4 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="170.0" cy="196" r="8" fill="url(#cr)"/><path d="M164.8 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="194.39999999999998" cy="196" r="8" fill="url(#cr)"/><path d="M189.2 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="218.79999999999998" cy="196" r="8" fill="url(#cr)"/><path d="M213.6 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="243.2" cy="196" r="8" fill="url(#cr)"/><path d="M238.0 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="267.6" cy="196" r="8" fill="url(#cr)"/><path d="M262.4 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="292.0" cy="196" r="8" fill="url(#cr)"/><path d="M286.8 197 a5.2 4.8 0 1 1 10.4 0 a3.2 2.8 0 1 1 -6.4 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="94.0" cy="116" r="7" fill="url(#cr)"/><path d="M89.5 117 a4.5 4.2 0 1 1 9.1 0 a2.8 2.4 0 1 1 -5.6 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="119.3" cy="116" r="7" fill="url(#cr)"/><path d="M114.8 117 a4.5 4.2 0 1 1 9.1 0 a2.8 2.4 0 1 1 -5.6 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="144.6" cy="116" r="7" fill="url(#cr)"/><path d="M140.0 117 a4.5 4.2 0 1 1 9.1 0 a2.8 2.4 0 1 1 -5.6 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="169.9" cy="116" r="7" fill="url(#cr)"/><path d="M165.3 117 a4.5 4.2 0 1 1 9.1 0 a2.8 2.4 0 1 1 -5.6 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="195.2" cy="116" r="7" fill="url(#cr)"/><path d="M190.6 117 a4.5 4.2 0 1 1 9.1 0 a2.8 2.4 0 1 1 -5.6 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="220.5" cy="116" r="7" fill="url(#cr)"/><path d="M215.9 117 a4.5 4.2 0 1 1 9.1 0 a2.8 2.4 0 1 1 -5.6 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<circle cx="245.8" cy="116" r="7" fill="url(#cr)"/><path d="M241.2 117 a4.5 4.2 0 1 1 9.1 0 a2.8 2.4 0 1 1 -5.6 0" stroke="#e3d2bd" stroke-width="1" fill="none"/>
+<path d="M60 181 q-3 -9 -9 -12" stroke="#4d6b2b" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M51 169 q-5 -2 -8 2 q--5 3 --8 -2Z" fill="#6c9a3a"/><circle cx="60" cy="186" r="6.5" fill="url(#ch)"/><ellipse cx="57.8" cy="183.4" rx="1.8" ry="1.2" fill="#ffffff" opacity=".85"/>
+<path d="M108 181 q3 -9 9 -12" stroke="#4d6b2b" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M117 169 q5 -2 8 2 q-5 3 -8 -2Z" fill="#6c9a3a"/><circle cx="108" cy="186" r="6.5" fill="url(#ch)"/><ellipse cx="105.8" cy="183.4" rx="1.8" ry="1.2" fill="#ffffff" opacity=".85"/>
+<path d="M170 181 q-3 -9 -9 -12" stroke="#4d6b2b" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M161 169 q-5 -2 -8 2 q--5 3 --8 -2Z" fill="#6c9a3a"/><circle cx="170" cy="186" r="6.5" fill="url(#ch)"/><ellipse cx="167.8" cy="183.4" rx="1.8" ry="1.2" fill="#ffffff" opacity=".85"/>
+<path d="M232 181 q3 -9 9 -12" stroke="#4d6b2b" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M241 169 q5 -2 8 2 q-5 3 -8 -2Z" fill="#6c9a3a"/><circle cx="232" cy="186" r="6.5" fill="url(#ch)"/><ellipse cx="229.8" cy="183.4" rx="1.8" ry="1.2" fill="#ffffff" opacity=".85"/>
+<path d="M280 181 q-3 -9 -9 -12" stroke="#4d6b2b" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M271 169 q-5 -2 -8 2 q--5 3 --8 -2Z" fill="#6c9a3a"/><circle cx="280" cy="186" r="6.5" fill="url(#ch)"/><ellipse cx="277.8" cy="183.4" rx="1.8" ry="1.2" fill="#ffffff" opacity=".85"/>
+<path d="M121.8 286.8 q4.0 -4.0 7.9 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M199.1 282.5 q2.6 -2.6 5.3 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M135.8 285.0 q2.3 -2.3 4.7 0" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M196.2 285.1 q3.6 -3.6 7.1 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M269.7 282.3 q3.4 -3.4 6.9 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M213.4 286.9 q2.2 -2.2 4.4 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M278.2 280.6 q3.6 -3.6 7.3 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M89.3 286.9 q3.5 -3.5 7.0 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M281.4 286.5 q4.0 -4.0 8.0 0" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M85.3 284.3 q3.2 -3.2 6.5 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M292.1 279.7 q4.3 -4.3 8.6 0" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M88.7 283.3 q4.2 -4.2 8.4 0" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M199.2 286.5 q2.8 -2.8 5.5 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M146.7 284.4 q4.2 -4.2 8.5 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M100.8 282.3 q3.9 -3.9 7.7 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M201.4 288.0 q4.2 -4.2 8.5 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M171.6 287.7 q2.8 -2.8 5.6 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M148.1 279.1 q2.5 -2.5 4.9 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M159.7 284.1 q4.1 -4.1 8.1 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M281.9 284.6 q2.4 -2.4 4.8 0" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M159.6 287.7 q3.6 -3.6 7.2 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M195.7 281.8 q2.2 -2.2 4.5 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M165.9 284.8 q3.2 -3.2 6.4 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M238.9 280.3 q2.6 -2.6 5.2 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M78.9 279.4 q3.0 -3.0 6.0 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M214.8 283.9 q4.4 -4.4 8.8 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M50.6 281.2 q3.9 -3.9 7.8 0" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M53.9 281.8 q2.3 -2.3 4.6 0" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M263.9 284.8 q3.5 -3.5 7.0 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M220.1 285.6 q3.6 -3.6 7.3 0" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M263.9 285.5 q3.4 -3.4 6.8 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M46.6 286.9 q2.4 -2.4 4.8 0" stroke="#55291a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M84.2 286.6 q3.2 -3.2 6.4 0" stroke="#3a1a10" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M139.2 280.5 q4.2 -4.2 8.4 0" stroke="#2a120a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<ellipse cx="52" cy="206" rx="8" ry="3.4" transform="rotate(-30 52 206)" fill="#5f8f3a"/>
+<ellipse cx="66.0" cy="205.9" rx="6.5" ry="4.9" transform="rotate(0 66.0 205.9)" fill="url(#bl)"/><ellipse cx="73.7" cy="211.5" rx="6.5" ry="4.9" transform="rotate(72 73.7 211.5)" fill="url(#bl)"/><ellipse cx="70.7" cy="220.5" rx="6.5" ry="4.9" transform="rotate(144 70.7 220.5)" fill="url(#bl)"/><ellipse cx="61.3" cy="220.5" rx="6.5" ry="4.9" transform="rotate(216 61.3 220.5)" fill="url(#bl)"/><ellipse cx="58.3" cy="211.5" rx="6.5" ry="4.9" transform="rotate(288 58.3 211.5)" fill="url(#bl)"/><circle cx="66" cy="214" r="2.9" fill="#f3d58a"/>
+<ellipse cx="96" cy="246" rx="8" ry="3.4" transform="rotate(-30 96 246)" fill="#5f8f3a"/>
+<ellipse cx="84.0" cy="229.8" rx="5.0" ry="3.8" transform="rotate(0 84.0 229.8)" fill="url(#bl)"/><ellipse cx="89.9" cy="234.1" rx="5.0" ry="3.8" transform="rotate(72 89.9 234.1)" fill="url(#bl)"/><ellipse cx="87.6" cy="241.0" rx="5.0" ry="3.8" transform="rotate(144 87.6 241.0)" fill="url(#bl)"/><ellipse cx="80.4" cy="241.0" rx="5.0" ry="3.8" transform="rotate(216 80.4 241.0)" fill="url(#bl)"/><ellipse cx="78.1" cy="234.1" rx="5.0" ry="3.8" transform="rotate(288 78.1 234.1)" fill="url(#bl)"/><circle cx="84" cy="236" r="2.2" fill="#f3d58a"/>
+<ellipse cx="50" cy="266" rx="8" ry="3.4" transform="rotate(-30 50 266)" fill="#5f8f3a"/>
+<ellipse cx="62.0" cy="251.2" rx="5.5" ry="4.2" transform="rotate(0 62.0 251.2)" fill="url(#bl)"/><ellipse cx="68.5" cy="255.9" rx="5.5" ry="4.2" transform="rotate(72 68.5 255.9)" fill="url(#bl)"/><ellipse cx="66.0" cy="263.5" rx="5.5" ry="4.2" transform="rotate(144 66.0 263.5)" fill="url(#bl)"/><ellipse cx="58.0" cy="263.5" rx="5.5" ry="4.2" transform="rotate(216 58.0 263.5)" fill="url(#bl)"/><ellipse cx="55.5" cy="255.9" rx="5.5" ry="4.2" transform="rotate(288 55.5 255.9)" fill="url(#bl)"/><circle cx="62" cy="258" r="2.4" fill="#f3d58a"/>
+<ellipse cx="262" cy="222" rx="8" ry="3.4" transform="rotate(-30 262 222)" fill="#5f8f3a"/>
+<ellipse cx="250.0" cy="208.4" rx="4.5" ry="3.4" transform="rotate(0 250.0 208.4)" fill="url(#bl)"/><ellipse cx="255.3" cy="212.3" rx="4.5" ry="3.4" transform="rotate(72 255.3 212.3)" fill="url(#bl)"/><ellipse cx="253.3" cy="218.5" rx="4.5" ry="3.4" transform="rotate(144 253.3 218.5)" fill="url(#bl)"/><ellipse cx="246.7" cy="218.5" rx="4.5" ry="3.4" transform="rotate(216 246.7 218.5)" fill="url(#bl)"/><ellipse cx="244.7" cy="212.3" rx="4.5" ry="3.4" transform="rotate(288 244.7 212.3)" fill="url(#bl)"/><circle cx="250" cy="214" r="2.0" fill="#f3d58a"/>
+<circle cx="152.6" cy="173.1" r="1.2" fill="#f3d58a" opacity=".9"/>
+<circle cx="142.5" cy="151.8" r="0.9" fill="#f3d58a" opacity=".9"/>
+<circle cx="94.5" cy="187.1" r="0.6" fill="#f3d58a" opacity=".9"/>
+<circle cx="243.6" cy="135.0" r="0.7" fill="#f3d58a" opacity=".9"/>
+<circle cx="225.8" cy="183.3" r="0.8" fill="#f3d58a" opacity=".9"/>
+<circle cx="178.6" cy="158.3" r="1.1" fill="#f3d58a" opacity=".9"/>
+<circle cx="119.6" cy="183.4" r="1.3" fill="#f3d58a" opacity=".9"/>
+<circle cx="203.0" cy="190.3" r="1.3" fill="#f3d58a" opacity=".9"/>
+<circle cx="150.7" cy="185.0" r="1.2" fill="#f3d58a" opacity=".9"/>
+<circle cx="184.0" cy="131.7" r="1.0" fill="#f3d58a" opacity=".9"/>
+<circle cx="235.9" cy="146.0" r="1.1" fill="#f3d58a" opacity=".9"/>
+<circle cx="233.5" cy="167.2" r="0.6" fill="#f3d58a" opacity=".9"/>
+<circle cx="191.1" cy="142.4" r="1.2" fill="#f3d58a" opacity=".9"/>
+<circle cx="195.9" cy="146.1" r="1.2" fill="#f3d58a" opacity=".9"/>
+<circle cx="190.0" cy="148.4" r="1.2" fill="#f3d58a" opacity=".9"/>
+<circle cx="232.7" cy="188.3" r="1.2" fill="#f3d58a" opacity=".9"/>
+<circle cx="195.3" cy="174.3" r="1.0" fill="#f3d58a" opacity=".9"/>
+<circle cx="174.3" cy="195.1" r="0.8" fill="#f3d58a" opacity=".9"/>
+</svg></div>
+    <p class="hint">tap each candle to blow it out</p>
+    <button type="button" class="mic">🎤 blow out the candles for real</button>
+    <p class="tapnote">tap anywhere to open your surprise ✨</p>
+  </div>
+  <canvas></canvas>
+</div>
+<script>
+{
+  const gate = document.getElementById('gate'), stage = gate.querySelector('.stage'), cake = gate.querySelector('.cake');
+  const COLS = ['#f3a6c2', '#fff6ee', '#d9b46a', '#e7809f', '#9fdcec', '#c9b6f2'];
+  const fit = () => { const k = Math.min(innerWidth / 390, innerHeight / 844); stage.style.transform = `translate(-50%,-50%) scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  let armed = 0;
+  gate.addEventListener('click', () => { if (armed && Date.now() > armed){ armed = 0; window.__start && window.__start(); } });
+  const XS = [115, 143, 170, 197, 225], HS = [62, 70, 76, 70, 62];
+  XS.forEach((x, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cdl'; b.setAttribute('aria-label', 'Blow out candle ' + (i + 1));
+    b.style.left = (x - 22) + 'px'; b.style.top = (118 - HS[i] - 50) + 'px';
+    b.innerHTML = `<div class="top"><div class="halo"></div><div class="fl"></div><div class="smoke"></div></div><div class="wick"></div><div class="body" style="height:${HS[i]}px"></div>`;
+    b.addEventListener('click', () => blow(b));
+    cake.append(b);
+  });
+  function blow(b){
+      if (b.classList.contains('out')) return; b.classList.add('out');
+      if (!cake.querySelector('.cdl:not(.out)') && !gate.classList.contains('done')){
+        setTimeout(() => { gate.classList.add('done'); confetti(); armed = Date.now() + 1500; }, 450);
+      }
+  }
+  // real blowing through the microphone (works where the page is allowed to use the mic)
+  const mic = gate.querySelector('.mic');
+  mic.addEventListener('click', async e => {
+    e.stopPropagation();
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
+      const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(st).connect(an);
+      const buf = new Float32Array(an.fftSize); let acc = 0, last = performance.now();
+      mic.textContent = '🌬️ now blow gently at your phone…'; mic.disabled = true;
+      (function listen(now){
+        an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v;
+        const rms = Math.sqrt(sum / buf.length), dt = now - last; last = now;
+        if (rms > .09){ acc += dt; if (acc > 200){ acc = 0; const lit = cake.querySelectorAll('.cdl:not(.out)'); if (lit.length) blow(lit[Math.floor(Math.random() * lit.length)]); } }
+        else acc = Math.max(0, acc - dt * .5);
+        if (cake.querySelector('.cdl:not(.out)')) requestAnimationFrame(listen);
+        else { st.getTracks().forEach(t => t.stop()); ac.close(); }
+      })(last);
+    } catch (err) {
+      mic.textContent = 'mic not available here, tap the candles instead'; mic.disabled = true;
+    }
+  });
+  function confetti(){
+    const c = gate.querySelector('canvas'), g = c.getContext('2d'), W = innerWidth, H = innerHeight;
+    c.width = W * 2; c.height = H * 2; g.scale(2, 2);
+    const ps = Array.from({ length: 220 }, () => ({ x: W / 2, y: H * .5, vx: (Math.random() - .5) * 14, vy: -Math.random() * 13 - 4,
+      s: 5 + Math.random() * 6, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: COLS[Math.floor(Math.random() * 6)] }));
+    let f = 0; (function tick(){ g.clearRect(0, 0, W, H); f++;
+      for (const p of ps){ p.vy += .22; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); }
+      if (f < 240 && document.body.contains(gate)) requestAnimationFrame(tick); })();
+  }
+}
+</script>
+<script>
+{ // animated backgrounds behind the bouquet
+  const c = document.getElementById('bg'), g = c.getContext('2d'); let W, H, mode = 'bokeh';
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function size(){ W = c.width = innerWidth; H = c.height = innerHeight; }
+  addEventListener('resize', size); size();
+  const sprite = (col, r) => { const s = document.createElement('canvas'); s.width = s.height = r * 2; const x = s.getContext('2d');
+    const gr = x.createRadialGradient(r, r, 0, r, r, r); gr.addColorStop(0, col); gr.addColorStop(.55, col.replace(/[\d.]+\)$/, '.35)')); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, r * 2, r * 2); return s; };
+  // bokeh
+  const bcols = ['rgba(255,150,190,.55)', 'rgba(150,215,240,.5)', 'rgba(255,215,150,.45)', 'rgba(200,170,255,.45)'];
+  const bsp = bcols.map(col => sprite(col, 64));
+  const bok = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(20, 90), s: bsp[Math.floor(Math.random() * 4)], v: rnd(.004, .015), ph: rnd(0, 7), a: rnd(.25, .8) }));
+  // aurora
+  const stars = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random() * .8, r: rnd(.3, 1.4), ph: rnd(0, 7), sp: rnd(1, 3) }));
+  let shoot = null;
+  // fireflies
+  const fsp = sprite('rgba(255,230,140,.95)', 24);
+  const flies = Array.from({ length: 45 }, () => ({ x: Math.random(), y: rnd(.25, 1), a: rnd(0, 7), v: rnd(.02, .05), ph: rnd(0, 7), bl: rnd(1.5, 4) }));
+  const grass = Array.from({ length: 120 }, (_, i) => ({ x: i / 120 + rnd(-.004, .004), h: rnd(.06, .2), b: rnd(-.04, .04) }));
+  function frame(ms){
+    const t = ms / 1000;
+    if (mode === 'bokeh'){
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1a0f2e'); gr.addColorStop(.55, '#120a24'); gr.addColorStop(1, '#2a1030');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+      for (const b of bok){ const y = ((b.y - t * b.v) % 1 + 1) % 1, x = b.x + Math.sin(t * .2 + b.ph) * .02, r = b.r * (Math.min(W, H) / 700 + .4);
+        g.globalAlpha = b.a * (.6 + .4 * Math.sin(t * .7 + b.ph)); g.drawImage(b.s, x * W - r, y * H * 1.1 - r, r * 2, r * 2); }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    } else if (mode === 'aurora'){
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#030716'); gr.addColorStop(.6, '#0a1638'); gr.addColorStop(1, '#14204a');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      for (const st of stars){ g.globalAlpha = .4 + .6 * Math.abs(Math.sin(t * st.sp * .5 + st.ph)); g.fillStyle = '#fff'; g.beginPath(); g.arc(st.x * W, st.y * H, st.r, 0, 7); g.fill(); }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'lighter';
+      [['rgba(120,230,210,', .22, 0], ['rgba(255,130,190,', .3, 2], ['rgba(150,160,255,', .38, 4]].forEach(([col, yy, k]) => {
+        for (let x = 0; x <= W; x += 4){
+          const y = H * yy + Math.sin(x / W * 5 + t * .35 + k) * H * .05 + Math.sin(x / W * 11 - t * .5 + k) * H * .02;
+          const hgt = H * (.18 + .08 * Math.sin(x / W * 7 + t * .6 + k));
+          const lg = g.createLinearGradient(0, y - hgt, 0, y + 20); lg.addColorStop(0, col + '0)'); lg.addColorStop(.75, col + '.22)'); lg.addColorStop(1, col + '0)');
+          g.fillStyle = lg; g.fillRect(x, y - hgt, 4, hgt + 20); }
+      });
+      g.globalCompositeOperation = 'source-over';
+      if (!shoot && Math.random() < .006) shoot = { x: rnd(.1, .9) * W, y: rnd(.05, .35) * H, l: 0 };
+      if (shoot){ shoot.l += 1; const k = shoot.l * 9, a = 1 - shoot.l / 50; const lg = g.createLinearGradient(shoot.x + k, shoot.y + k * .4, shoot.x + k - 90, shoot.y + k * .4 - 36);
+        lg.addColorStop(0, `rgba(255,255,255,${a})`); lg.addColorStop(1, 'rgba(255,255,255,0)'); g.strokeStyle = lg; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(shoot.x + k, shoot.y + k * .4); g.lineTo(shoot.x + k - 90, shoot.y + k * .4 - 36); g.stroke(); if (shoot.l > 50) shoot = null; }
+    } else {
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#060b1c'); gr.addColorStop(.6, '#0b1a26'); gr.addColorStop(1, '#0d2420');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      const mg = g.createRadialGradient(W * .82, H * .12, 0, W * .82, H * .12, Math.min(W, H) * .3); mg.addColorStop(0, 'rgba(255,240,220,.25)'); mg.addColorStop(1, 'rgba(255,240,220,0)');
+      g.fillStyle = mg; g.fillRect(0, 0, W, H); g.fillStyle = '#fff6e6'; g.beginPath(); g.arc(W * .82, H * .12, Math.min(W, H) * .035, 0, 7); g.fill();
+      g.globalCompositeOperation = 'lighter';
+      for (const f of flies){ f.a += Math.sin(t * .5 + f.ph) * .02; f.x = (f.x + Math.cos(f.a) * f.v * .01 + 1) % 1; f.y = Math.min(1, Math.max(.2, f.y + Math.sin(f.a) * f.v * .01));
+        const on = Math.max(0, Math.sin(t * f.bl + f.ph)); g.globalAlpha = .15 + .85 * on * on; g.drawImage(fsp, f.x * W - 14, f.y * H - 14, 28, 28); }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      g.strokeStyle = '#06120f'; g.lineWidth = 2.2; g.lineCap = 'round';
+      for (const gl of grass){ const x = gl.x * W, sw = Math.sin(t * .8 + gl.x * 9) * 6; g.beginPath(); g.moveTo(x, H);
+        g.quadraticCurveTo(x + gl.b * W * .3, H - gl.h * H * .6, x + gl.b * W + sw, H - gl.h * H); g.stroke(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ====== EDIT THESE ====== */
+const params = new URLSearchParams(location.search);
+const NAME    = params.get('to')   || 'Birthday Star';
+const MESSAGE = params.get('msg')  || "Wishing you a year as soft and bright as pink lilies under baby blue skies.\nHappy birthday! 💗";
+const FROM    = params.get('from') || '';
+/* ======================== */
+const FREEZE = params.has('t') ? parseFloat(params.get('t')) : null;
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const back = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2);
+const P = (t, s, d) => clamp((t - s) / d);
+function rng(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(21);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+/* ---------- renderer / scene ---------- */
+const cv = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 300); });
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+scene.add(new THREE.HemisphereLight('#dceeff', '#40243c', .9));
+const key = new THREE.DirectionalLight('#ffffff', 1.5); key.position.set(4, 8, 7); scene.add(key);
+const fill = new THREE.DirectionalLight('#fff4f8', .9); fill.position.set(0, 1, 10); scene.add(fill);
+const rim = new THREE.DirectionalLight('#ff9ccf', 1.1); rim.position.set(-5, 4, -6); scene.add(rim);
+
+const camera = new THREE.PerspectiveCamera(38, 1, .1, 200);
+const controls = new OrbitControls(camera, cv);
+controls.enableDamping = true; controls.enablePan = false;
+controls.minPolarAngle = .95; controls.maxPolarAngle = 1.7;
+controls.rotateSpeed = .7;
+const TARGET = V(0, 1.85, 0);
+function fit(){
+  const w = innerWidth, h = innerHeight, a = w / h;
+  renderer.setSize(w, h, false); camera.aspect = a; camera.updateProjectionMatrix();
+  const d = Math.max(11.5, 5.4 / (2 * Math.tan(THREE.MathUtils.degToRad(19)) * a));
+  controls.target.copy(TARGET); camera.position.set(0, TARGET.y + d * .14, d);
+  controls.minDistance = d * .5; controls.maxDistance = d * 1.35; controls.update();
+}
+addEventListener('resize', fit); fit();
+
+const bouquet = new THREE.Group(); bouquet.rotation.x = .08; scene.add(bouquet);
+
+/* ---------- textures ---------- */
+function canvasTex(w, h, draw){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function petalTex(stops, speck, edge, rib = 'rgba(255,255,235,.75)', band = 'rgba(226,70,130,.5)'){
+  return canvasTex(256, 512, (g, w, h) => {
+    const gr = g.createLinearGradient(0, h, 0, 0); stops.forEach(([o, c]) => gr.addColorStop(o, c));
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const e = g.createLinearGradient(0, 0, w, 0);
+    e.addColorStop(0, edge); e.addColorStop(.32, 'rgba(0,0,0,0)'); e.addColorStop(.68, 'rgba(0,0,0,0)'); e.addColorStop(1, edge);
+    g.fillStyle = e; g.fillRect(0, 0, w, h);
+    const cb = g.createLinearGradient(0, 0, w, 0); cb.addColorStop(.28, 'rgba(0,0,0,0)'); cb.addColorStop(.5, band); cb.addColorStop(.72, 'rgba(0,0,0,0)');
+    g.save(); g.globalAlpha = .9; g.fillStyle = cb; g.fillRect(0, h * .1, w, h * .75); g.restore();
+    const mg = g.createLinearGradient(0, 0, w, 0); mg.addColorStop(0, 'rgba(255,245,248,.5)'); mg.addColorStop(.1, 'rgba(255,245,248,0)'); mg.addColorStop(.9, 'rgba(255,245,248,0)'); mg.addColorStop(1, 'rgba(255,245,248,.5)');
+    g.fillStyle = mg; g.fillRect(0, 0, w, h);
+    const m = g.createLinearGradient(0, h, 0, 0); m.addColorStop(0, rib); m.addColorStop(.85, 'rgba(0,0,0,0)');
+    g.fillStyle = m; g.fillRect(w/2 - 6, 0, 12, h);
+    g.strokeStyle = 'rgba(255,240,245,.2)'; g.lineWidth = 2;
+    for (let i = -3; i <= 3; i++){ if (!i) continue; g.beginPath(); g.moveTo(w/2, h); g.quadraticCurveTo(w/2 + i*26, h*.5, w/2 + i*12, h*.06); g.stroke(); }
+    const r = rng(5); g.fillStyle = speck;
+    for (let i = 0; i < 80; i++){ const y = h * (1 - (.05 + r() * .45)), x = w * (.28 + r() * .44);
+      g.beginPath(); g.ellipse(x, y, 2 + r()*3.5, 3 + r()*5, 0, 0, 7); g.fill(); }
+    for (let i = 0; i < 60; i++){ const y = h * (1 - (.03 + r() * .2)), x = w * (.35 + r() * .3), rr = 1.5 + r() * 2.5;
+      g.fillStyle = speck; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x - rr * .3, y - rr * .3, rr * .35, 0, 7); g.fill(); }
+  });
+}
+const texSoft = petalTex([[0, '#eef3cf'], [.18, '#fbe1e9'], [.55, '#f7b5cb'], [1, '#f19cbc']], '#c23a72', 'rgba(220,80,130,.3)');
+const texDeep = petalTex([[0, '#f1f0d2'], [.2, '#f8c6d6'], [.55, '#ee8db1'], [1, '#d85a90']], '#a01f5a', 'rgba(190,40,100,.35)', undefined, 'rgba(200,30,95,.55)');
+const texDark = petalTex([[0, '#1e030a'], [.25, '#360713'], [.6, '#430b1c'], [1, '#56142b']], '#120106', 'rgba(150,45,75,.4)', 'rgba(165,45,75,.6)', 'rgba(20,0,6,.45)');
+const veinBump = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 512); const r = rng(3);
+  g.strokeStyle = '#a8a8a8'; g.lineWidth = 2.5;
+  for (let i = -6; i <= 6; i++){ if (!i) continue; g.beginPath(); g.moveTo(128, 512); g.quadraticCurveTo(128 + i * 20, 256, 128 + i * 10, 10); g.stroke(); }
+  g.strokeStyle = '#4a4a4a'; g.lineWidth = 8; g.beginPath(); g.moveTo(128, 512); g.lineTo(128, 60); g.stroke();
+  g.fillStyle = '#e0e0e0'; for (let i = 0; i < 90; i++){ g.beginPath(); g.arc(90 + r() * 76, 512 - (15 + r() * 200), 1.5 + r() * 2.5, 0, 7); g.fill(); }
+  return new THREE.CanvasTexture(c); })();
+function paperTex(withName){
+  return canvasTex(1024, 512, (g, w, h) => {
+    g.fillStyle = '#93d8e8'; g.fillRect(0, 0, w, h);
+    const r = rng(9);
+    for (let i = 0; i < 1800; i++){ g.fillStyle = `rgba(255,255,255,${r() * .07})`; g.fillRect(r() * w, r() * h, r() * 50, 1); }
+    for (let i = 0; i < 7; i++){ const x = r() * w, gr = g.createLinearGradient(x - 50, 0, x + 50, 0);
+      gr.addColorStop(0, 'rgba(0,60,90,0)'); gr.addColorStop(.5, 'rgba(0,60,90,.08)'); gr.addColorStop(1, 'rgba(0,60,90,0)');
+      g.fillStyle = gr; g.fillRect(x - 50, 0, 100, h); }
+    if (withName){
+      g.save(); g.translate(w * .43, h * .5); g.rotate(-.1);
+      let fs = 120; const label = 'for ' + NAME;
+      g.font = `${fs}px 'Great Vibes', cursive`;
+      while (g.measureText(label).width > 430 && fs > 40){ fs -= 4; g.font = `${fs}px 'Great Vibes', cursive`; }
+      g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,70,100,.6)'; g.shadowBlur = 12;
+      g.fillText(label, 0, 0); g.restore();
+    }
+  });
+}
+const meshTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#e3f5ee'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(105,180,170,.55)'; g.lineWidth = 2; const r = 14;
+  for (let y = 0, row = 0; y < h + r; y += r * 1.5, row++) for (let x = 0; x < w + r; x += r * 1.732){
+    const ox = x + (row % 2 ? r * .866 : 0); g.beginPath();
+    for (let i = 0; i <= 6; i++){ const a = Math.PI / 3 * i + Math.PI / 6; g[i ? 'lineTo' : 'moveTo'](ox + Math.cos(a) * r, y + Math.sin(a) * r); }
+    g.stroke();
+  }
+});
+meshTex.wrapS = meshTex.wrapT = THREE.RepeatWrapping; meshTex.repeat.set(3, 2);
+
+/* ---------- geometry helpers ---------- */
+// Petal surface: u along the petal, v across (like the meshgrid in the video)
+function petalGeo(L, W, cup, bend, nu = 16, nv = 8, ruffle = 0, crease = 0){
+  const p = [], uv = [], ix = [];
+  for (let i = 0; i <= nu; i++){
+    const u = i / nu, hw = W * Math.pow(Math.sin(Math.PI * Math.pow(u, .7)), .85);
+    for (let j = 0; j <= nv; j++){
+      const v = j / nv * 2 - 1;
+      const su = Math.sin(Math.PI * u);
+      p.push(v * hw, u * L, cup * v * v * hw - bend * Math.pow(u, 2.5) * L + ruffle * Math.pow(Math.abs(v), 3) * Math.sin(u * 26 + v * 3) * su - crease * Math.exp(-v * v * 14) * su);
+      uv.push(j / nv, u);
+    }
+  }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++){
+    const a = i * (nv + 1) + j, b = a + nv + 1; ix.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry(); g.setIndex(ix);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals(); return g;
+}
+const UP = V(0, 1, 0);
+const orient = (obj, dir) => obj.quaternion.setFromUnitVectors(UP, dir.clone().normalize());
+const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ side: THREE.DoubleSide, roughness: .6, envMapIntensity: .5 }, o));
+
+/* ---------- lilies ---------- */
+const lilies = [], petalMeshes = [];
+const stamenMat = std({ color: '#e1ecb6' }), antherMat = std({ color: '#c0601f', roughness: .9 }), pistilMat = std({ color: '#9cc25a' });
+function makeLily(pos, dir, variant, start, sc = 1){
+  const outer = new THREE.Group(); outer.position.copy(pos); orient(outer, dir);
+  const g = new THREE.Group(); outer.add(g);
+  const mat = new THREE.MeshStandardMaterial({ map: [texSoft, texDeep, texDark][variant], bumpMap: veinBump, bumpScale: 2.2, emissive: variant === 2 ? '#2a0610' : '#000000', emissiveIntensity: .3, side: THREE.DoubleSide, roughness: .5, envMapIntensity: .55, transparent: true, opacity: 0 });
+  const wire = new THREE.MeshBasicMaterial({ color: '#ff7fb6', wireframe: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const ptsMat = new THREE.PointsMaterial({ color: '#ffc9df', size: .03, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const f = { outer, g, mat, wire, ptsMat, start, sc, boing: -9, solids: [] };
+  for (let k = 0; k < 6; k++){
+    const inner = k % 2 === 1;
+    const geo = petalGeo(inner ? 1.0 : 1.08, inner ? .31 : .23, inner ? .55 : .38, .3 + R() * .08, 20, 12, .03, .035);
+    const pivot = new THREE.Group(); pivot.rotation.y = k * Math.PI / 3 + (R() - .5) * .15;
+    const tilt = new THREE.Group(); tilt.rotation.x = -(inner ? .98 : 1.1) - (R() - .5) * .1; pivot.add(tilt);
+    const m = new THREE.Mesh(geo, mat); m.userData.flower = f; tilt.add(m); f.solids.push(m); petalMeshes.push(m);
+    tilt.add(new THREE.Mesh(geo, wire), new THREE.Points(geo, ptsMat));
+    g.add(pivot);
+  }
+  const st = new THREE.Group(); f.stamens = st; g.add(st);
+  for (let k = 0; k < 6; k++){
+    const a = k * Math.PI / 3 + .5, ca = Math.cos(a), sa = Math.sin(a);
+    const curve = new THREE.CatmullRomCurve3([V(0, 0, 0), V(.1*ca, .4, .1*sa), V(.28*ca, .72, .28*sa)]);
+    st.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 10, .011, 5), stamenMat));
+    const an = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), antherMat);
+    an.scale.set(.065, .024, .024); an.position.copy(curve.getPoint(1)); an.rotation.y = -a + Math.PI / 2; st.add(an);
+  }
+  const pc = new THREE.CatmullRomCurve3([V(0, 0, 0), V(.04, .45, .02), V(.06, .86, 0)]);
+  st.add(new THREE.Mesh(new THREE.TubeGeometry(pc, 10, .016, 6), stamenMat));
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(.04, 10, 8), pistilMat); tip.position.copy(pc.getPoint(1)); st.add(tip);
+  const throat = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 10), std({ color: '#dbe9a8' })); g.add(throat);
+  bouquet.add(outer); lilies.push(f); return f;
+}
+makeLily(V(-.85, 4.05, .3), V(-.45, .7, .55), 0, 2.4, .88);
+makeLily(V(.9, 3.7, .5), V(.5, .55, .7), 0, 2.6, .88);
+makeLily(V(.15, 4.55, -.05), V(.05, .75, .75), 1, 2.8, .82);
+makeLily(V(-1.35, 2.95, .8), V(-.7, .35, .65), 2, 3.0, .82);
+makeLily(V(1.3, 2.75, .95), V(.6, .25, .8), 2, 3.2, .82);
+makeLily(V(-.05, 2.75, 1.3), V(.05, .25, 1), 1, 3.4, .9);
+
+/* ---------- bud ---------- */
+const budPts = []; for (let i = 0; i <= 12; i++){ const u = i / 12; budPts.push(new THREE.Vector2(.16 * Math.pow(Math.sin(Math.PI * Math.pow(u, .6)), .9) + .001, u * .85)); }
+const budGeo = new THREE.LatheGeometry(budPts, 16);
+const bc = [], cA = new THREE.Color('#7fae4a'), cB = new THREE.Color('#f1a5c0');
+for (let i = 0; i < budGeo.attributes.position.count; i++){ const y = budGeo.attributes.position.getY(i) / .85; const c = cA.clone().lerp(cB, clamp((y - .3) / .7)); bc.push(c.r, c.g, c.b); }
+budGeo.setAttribute('color', new THREE.Float32BufferAttribute(bc, 3));
+const bud = new THREE.Mesh(budGeo, std({ vertexColors: true, roughness: .5 }));
+bud.position.set(-1.15, 4.7, -.2); orient(bud, V(-.35, 1, .05)); bouquet.add(bud);
+
+/* ---------- fillers ---------- */
+const fillers = [];
+const geoCache = {};
+function floret(n, size, color, center){
+  const k = n + color; if (!geoCache[k]) geoCache[k] = { geo: petalGeo(size, size * .42, .15, .05, 6, 4), mat: std({ color }), cm: std({ color: center }) };
+  const c = geoCache[k], g = new THREE.Group();
+  for (let i = 0; i < n; i++){ const pv = new THREE.Group(); pv.rotation.y = i * Math.PI * 2 / n;
+    const m = new THREE.Mesh(c.geo, c.mat); m.rotation.x = -1.35; pv.add(m); g.add(pv); }
+  const ctr = new THREE.Mesh(new THREE.SphereGeometry(size * .22, 8, 6), c.cm); g.add(ctr); return g;
+}
+function addFiller(type, pos, dir, start){
+  const g = new THREE.Group(); g.position.copy(pos); orient(g, dir); const r = rng(Math.round(pos.x * 100 + pos.y * 10));
+  if (type === 'ball'){
+    const geo = new THREE.IcosahedronGeometry(.14, 3), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++){ const v = V(p.getX(i), p.getY(i), p.getZ(i)); v.multiplyScalar(1 + (r() - .5) * .12); p.setXYZ(i, v.x, v.y, v.z); }
+    geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, std({ color: '#f2c629', roughness: .95 })));
+  } else if (type === 'star' || type === 'blue'){
+    const n = type === 'star' ? 6 : 5, col = type === 'star' ? '#fbfbf2' : '#9fc8f0', ctr = type === 'star' ? '#55703a' : '#eef6ff';
+    for (let i = 0; i < 5; i++){ const fl = floret(n, .15, col, ctr);
+      fl.position.set((r() - .5) * .38, (r() - .5) * .12, (r() - .5) * .38); fl.rotation.set((r() - .5) * .8, r() * 6, (r() - .5) * .8); g.add(fl); }
+    if (type === 'star') for (let i = 0; i < 3; i++){ const b = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), std({ color: '#a6cc76' }));
+      b.position.set((r() - .5) * .3, .08, (r() - .5) * .3); g.add(b); }
+  } else {
+    const m = std({ color: '#f8f4ea', roughness: .8 });
+    for (let i = 0; i < 7; i++){ const s = new THREE.Mesh(new THREE.SphereGeometry(.075, 10, 8), m);
+      s.scale.set(1, .65, 1); s.position.set((r() - .5) * .3, i * .05, (r() - .5) * .3); g.add(s); }
+  }
+  bouquet.add(g); fillers.push({ g, start }); return g;
+}
+const fillerSpec = [
+  ['ball', V(-.45, 5.05, -.35), V(-.1, 1, 0), 4.0], ['ball', V(1.38, 4.0, .25), V(.3, 1, .3), 4.4],
+  ['star', V(1.5, 4.55, -.3), V(.4, 1, 0), 4.2], ['star', V(-1.8, 3.95, .15), V(-.6, .8, .3), 4.6], ['star', V(-1.45, 3.4, .75), V(-.7, .6, .5), 5.0],
+  ['blue', V(1.8, 3.6, .15), V(.7, .7, .3), 4.8], ['stock', V(.65, 2.15, 1.45), V(.3, .5, .9), 5.2], ['stock', V(-.7, 2.2, 1.4), V(-.2, .5, 1), 5.4],
+];
+fillerSpec.forEach(([t, p, d, s]) => addFiller(t, p, d, s));
+
+/* ---------- stems & leaves ---------- */
+const stemMat = std({ color: '#3f8f3f', roughness: .55 });
+const stems = [];
+function addStem(head, dir, r, start){
+  const d = dir.clone().normalize();
+  const curve = new THREE.CatmullRomCurve3([V(0, -.9, 0), V(head.x * .12, .6, head.z * .12), V(head.x * .55, head.y * .6, head.z * .55), head.clone().addScaledVector(d, -.04)]);
+  const geo = new THREE.TubeGeometry(curve, 40, r, 6), mesh = new THREE.Mesh(geo, stemMat);
+  bouquet.add(mesh); const s = { mesh, curve, count: geo.index.count, start }; stems.push(s); return s;
+}
+lilies.forEach((f, i) => addStem(f.outer.position, V(0, 1, 0).applyQuaternion(f.outer.quaternion), .055, 1.2 + i * .15));
+addStem(bud.position, V(-.35, 1, 0), .04, 1.5);
+fillerSpec.forEach(([t, p, d], i) => addStem(p, d, t === 'stock' ? .035 : .025, 1.6 + i * .08));
+const leafMat = new THREE.MeshStandardMaterial({ color: '#3a8a3a', side: THREE.DoubleSide, roughness: .5, envMapIntensity: .5 });
+const leafGeo = petalGeo(.95, .14, .2, .22);
+const leaves = [];
+[[0, .55, -1], [0, .78, 1], [1, .6, 1], [2, .5, -1], [1, .4, -1], [8, .65, 1]].forEach(([si, u, side], i) => {
+  const s = stems[si], pt = s.curve.getPoint(u), tan = s.curve.getTangent(u);
+  const out = V(pt.x, 0, pt.z).normalize(); if (!isFinite(out.x)) out.set(side, 0, 0);
+  const side3 = V(-tan.z, 0, tan.x).normalize().multiplyScalar(side);
+  const l = new THREE.Mesh(leafGeo, leafMat); l.position.copy(pt); orient(l, tan.clone().multiplyScalar(.6).add(side3).add(out.multiplyScalar(.4)));
+  bouquet.add(l); leaves.push({ l, start: 2.0 + i * .12 });
+});
+
+/* ---------- wrapping paper (cone pieces rebuilt while they unfold) ---------- */
+const rad = y => .32 + .47 * y;
+function coneGeo(th0, th1, top, off, flip, bot, nu = 64, nv = 14){
+  const p = [], uv = [], ix = [];
+  for (let i = 0; i <= nu; i++){
+    const th = th0 + (th1 - th0) * i / nu, tp = top(th), b0 = bot ? bot(th) : 0;
+    for (let j = 0; j <= nv; j++){
+      const y = b0 + (tp - b0) * j / nv, k = Math.pow(Math.max(y, 0) / 4, 1.2), r = rad(y) + off + .05 * Math.sin(th * 9 + y * 1.5) * k + .045 * Math.abs(Math.sin(th * 13)) * k;
+      p.push(r * Math.sin(th), y, r * Math.cos(th)); uv.push(i / nu, j / nv);
+    }
+  }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++){ const a = i * (nv + 1) + j, b = a + nv + 1; flip ? ix.push(a, a + 1, b, b, a + 1, b + 1) : ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setIndex(ix);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals(); return g;
+}
+const paperMat = std({ map: paperTex(false), roughness: .85, envMapIntensity: .35 });
+const mintMat = std({ map: meshTex, roughness: .9, envMapIntensity: .3 });
+const PI = Math.PI;
+const paper2Mat = std({ map: paperTex(false), color: '#d6f4fa', roughness: .8, envMapIntensity: .35, emissive: '#6fbfd4', emissiveIntensity: .32 });
+paperMat.emissive = new THREE.Color('#4fa9c2'); paperMat.emissiveIntensity = .38;
+const creamMat = std({ map: paperTex(false), color: '#fff8ee', roughness: .85, envMapIntensity: .35, emissive: '#e8ddd0', emissiveIntensity: .35 });
+// Korean-style wrap: separate sheets fanned around the bouquet, bulging in the middle with a rolled-over top edge
+function sheetGeo(H, R, W0, W1, curl, nu = 18, nv = 10){
+  const p = [], uv = [], ix = [];
+  for (let i = 0; i <= nu; i++){ const u = i / nu, c = clamp((u - .78) / .22), w = W0 + (W1 - W0) * u;
+    for (let j = 0; j <= nv; j++){ const v = j / nv * 2 - 1;
+      let r = .36 + R * Math.pow(u, 1.15) + .2 * u * (1 - v * v) - .1 * u * v * v + curl * c * c;
+      const y = .1 + H * u - curl * .45 * c * c * c + .05 * Math.sin(v * 4 + H) * u;
+      p.push(v * w / 2, y, r); uv.push(j / nv, u); } }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++){ const a = i * (nv + 1) + j, b = a + nv + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setIndex(ix);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals(); return g;
+}
+const sheets = [];
+function addSheet(phi, H, R, W1, mat, start){
+  const m = new THREE.Mesh(sheetGeo(H, R, .3, W1, .32), mat); m.rotation.y = phi; bouquet.add(m); sheets.push({ m, start });
+}
+const bk = phi => (1 - Math.cos(phi)) / 2;
+for (let k = 0; k < 5; k++){ const phi = PI + (k - 2) * .45; addSheet(phi, 4.3 + .3 * Math.sin(k * 2), 1.9, 1.6, paper2Mat, 5.3 + k * .05); }
+for (let k = 0; k < 8; k++){ const phi = k * PI * 2 / 8 + .2; addSheet(phi, (1.45 + 2.0 * bk(phi)) * .92, (.95 + .8 * bk(phi)) * .85, 1.5, creamMat, 5.6 + k * .06); }
+for (let k = 0; k < 10; k++){ const phi = k * PI * 2 / 10 - .1; addSheet(phi, 1.5 + 2.2 * bk(phi), 1.0 + .9 * bk(phi), 1.85, paperMat, 6.0 + k * .07); }
+// paper gathered around the stems below the tie
+const neckGeo = (() => { const p = [], uv = [], ix = [], nu = 48, nv = 16;
+  for (let i = 0; i <= nu; i++){ const th = i / nu * PI * 2;
+    for (let j = 0; j <= nv; j++){ const y = -1.4 + 1.8 * j / nv;
+      const r = (y < 0 ? .32 + .14 * Math.sin(PI * (y + 1.4) / 1.4) : .32 + .3 * Math.pow(y / .4, 1.5)) + .028 * Math.sin(th * 14 + y * 4);
+      p.push(r * Math.sin(th), y, r * Math.cos(th)); uv.push(i / nu, j / nv); } }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++){ const a = i * (nv + 1) + j, b = a + nv + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setIndex(ix);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals(); return g; })();
+const tube = new THREE.Mesh(neckGeo, paperMat); bouquet.add(tube);
+// ribbon
+const ribMat = new THREE.MeshPhysicalMaterial({ color: '#e7809f', roughness: .22, sheen: .8, sheenRoughness: .3, sheenColor: new THREE.Color('#ffd3e2'),
+  clearcoat: .7, clearcoatRoughness: .2, side: THREE.DoubleSide, envMapIntensity: 1.3, emissive: '#6a2a40', emissiveIntensity: .1 });
+// satin strip: 5 verts across each row with gently curled edges; width can vary; optional V-cut end
+function strip(pts, w, sideFn, notch, cup = .22){
+  const p = [], ix = [], n = pts.length, wf = typeof w === 'function' ? w : () => w, O = [-1, -.5, 0, .5, 1];
+  for (let i = 0; i < n; i++){
+    const u = i / (n - 1), ww = wf(u);
+    const tan = pts[Math.min(n - 1, i + 1)].clone().sub(pts[Math.max(0, i - 1)]).normalize();
+    const sd = sideFn(tan, u).normalize(), nrm = tan.clone().cross(sd).normalize();
+    for (const o of O){
+      const q = pts[i].clone().addScaledVector(sd, o * ww / 2).addScaledVector(nrm, cup * ww * o * o * .5);
+      if (notch && i === n - 1) q.addScaledVector(tan, -ww * .65 * (1 - Math.abs(o)));
+      p.push(q.x, q.y, q.z);
+    }
+  }
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < 4; k++){ const a = i * 5 + k; ix.push(a, a + 5, a + 1, a + 1, a + 5, a + 6); }
+  const g = new THREE.BufferGeometry(); g.setIndex(ix); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.computeVertexNormals(); return g;
+}
+const Z = V(0, 0, 1), X = V(1, 0, 0);
+const ribbon = new THREE.Group(); ribbon.position.set(0, .08, .42); bouquet.add(ribbon);
+const bandPts = []; for (let i = 0; i <= 64; i++){ const a = i / 64 * PI * 2; bandPts.push(V(Math.sin(a) * .29, 0, Math.cos(a) * .29 - .31)); }
+ribbon.add(new THREE.Mesh(strip(bandPts, .17, () => UP.clone(), false, 0), ribMat));
+const loopSide = t => t.clone().cross(UP).cross(t).lerp(UP, .5);
+function loop(sd, L, lift, h, depth, w0, w1, z0){
+  const pts = []; for (let i = 0; i <= 64; i++){ const a = i / 64 * PI * 2, x = (1 - Math.cos(a)) / 2;
+    pts.push(V(sd * L * Math.pow(x, .8), lift * x + h * Math.sin(a), depth * Math.sin(a) + z0)); }
+  ribbon.add(new THREE.Mesh(strip(pts, u => w0 + w1 * Math.sin(u * PI), loopSide), ribMat));
+}
+for (const sd of [-1, 1]){
+  loop(sd, .64, .3, .21, .2, .09, .22, .0);     // big upper wing
+  loop(sd, .48, -.1, .15, .16, .08, .17, .05);  // smaller lower wing in front
+}
+const knotPts = []; for (let i = 0; i <= 32; i++){ const a = i / 32 * PI * 2; knotPts.push(V(0, Math.sin(a) * .1 + .03, Math.cos(a) * .1 + .09)); }
+ribbon.add(new THREE.Mesh(strip(knotPts, .17, () => X.clone(), false, .35), ribMat));
+const tails = [];
+for (const sd of [-1, 1]){
+  const pts = []; for (let i = 0; i <= 40; i++){ const u = i / 40;
+    pts.push(V(sd * (.05 + .42 * u + .04 * Math.sin(u * 5)), -u * 1.4, .1 + .08 * Math.sin(u * 3))); }
+  const m = new THREE.Mesh(strip(pts, u => .15 + .14 * u, (t, u) => t.clone().cross(Z).applyAxisAngle(t, .4 * Math.sin(u * 4 + sd)), true), ribMat);
+  ribbon.add(m); tails.push(m);
+}
+
+/* ---------- particles: point cloud that gathers into the flowers ---------- */
+bouquet.updateMatrixWorld(true);
+const NP = 650, pStart = new Float32Array(NP * 3), pEnd = new Float32Array(NP * 3), pDel = new Float32Array(NP), pCol = new Float32Array(NP * 3);
+const tmp = V(0, 0, 0), pink = new THREE.Color('#ffc6dd'), green = new THREE.Color('#b6f0a2');
+for (let i = 0; i < NP; i++){
+  let c;
+  if (i < NP * .72){ const m = petalMeshes[Math.floor(R() * petalMeshes.length)], pa = m.geometry.attributes.position, k = Math.floor(R() * pa.count);
+    tmp.fromBufferAttribute(pa, k); m.localToWorld(tmp); c = pink; }
+  else { const s = stems[Math.floor(R() * stems.length)]; tmp.copy(s.curve.getPoint(.15 + R() * .85)); bouquet.localToWorld(tmp); c = green; }
+  bouquet.worldToLocal(tmp); pEnd.set([tmp.x, tmp.y, tmp.z], i * 3);
+  const a = R() * PI * 2, b = Math.acos(R() * 2 - 1), d = 4 + R() * 5;
+  pStart.set([d * Math.sin(b) * Math.cos(a), 2 + d * Math.cos(b), d * Math.sin(b) * Math.sin(a)], i * 3);
+  pDel[i] = R() * .6; pCol.set([c.r, c.g, c.b], i * 3);
+}
+const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NP * 3), 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const pMat = new THREE.PointsMaterial({ size: .05, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const cloud = new THREE.Points(pGeo, pMat); bouquet.add(cloud);
+// ambient sparkles
+const sp = new Float32Array(300 * 3); for (let i = 0; i < 300; i++){ const a = R() * PI * 2, d = 7 + R() * 14; sp.set([Math.cos(a) * d, -4 + R() * 16, Math.sin(a) * d - 4], i * 3); }
+const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const spMat = new THREE.PointsMaterial({ color: '#ffd9e8', size: .06, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+const sparkles = new THREE.Points(spGeo, spMat); scene.add(sparkles);
+
+/* ---------- hearts on tap ---------- */
+const heartTex = canvasTex(64, 64, g => { g.fillStyle = '#ff7fb0'; g.beginPath(); g.moveTo(32, 54);
+  g.bezierCurveTo(4, 34, 6, 10, 22, 10); g.bezierCurveTo(28, 10, 32, 16, 32, 20); g.bezierCurveTo(32, 16, 36, 10, 42, 10);
+  g.bezierCurveTo(58, 10, 60, 34, 32, 54); g.fill(); });
+const hearts = [];
+function burst(point, now){
+  if (hearts.length > 60) return;
+  for (let i = 0; i < 10; i++){
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false }));
+    s.position.copy(point); s.scale.setScalar(.25 + R() * .2); scene.add(s);
+    hearts.push({ s, v: V((R() - .5) * 1.6, 1 + R() * 1.6, (R() - .5) * 1.6), born: now });
+  }
+}
+
+/* ---------- interaction ---------- */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let down = null, lastTouch = -99, clock = 0;
+cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+cv.addEventListener('pointerup', e => {
+  if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
+  if (moved > 8) return;
+  ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(bouquet.children, true).find(h => h.object.isMesh && !h.object.material.wireframe && (!h.object.userData.flower || h.object.userData.flower.mat.opacity > .5));
+  if (hit) burst(hit.point, clock);
+  else burst(ray.ray.at(camera.position.distanceTo(controls.target), V(0, 0, 0)), clock);
+});
+controls.addEventListener('start', () => hint.classList.remove('show'));
+
+/* ---------- timeline ---------- */
+const replayBtn = document.getElementById('replay'), hint = document.getElementById('hint');
+let hintShown = false;
+function update(t, dt){
+  // point cloud
+  const pa = P(t, 0, .6) * (1 - P(t, 2.8, 1.2)); pMat.opacity = pa; cloud.visible = pa > 0;
+  if (pa > 0){ const arr = pGeo.attributes.position.array;
+    for (let i = 0; i < NP * 3; i++){ const m = ease(P(t, .3 + pDel[Math.floor(i / 3)], 1.8)); arr[i] = pStart[i] + (pEnd[i] - pStart[i]) * m; }
+    pGeo.attributes.position.needsUpdate = true; }
+  spMat.opacity = P(t, .5, 2) * (.45 + .2 * Math.sin(t * 1.7)); sparkles.rotation.y = t * .02;
+  // stems + leaves
+  for (const s of stems){ const g = eo(P(t, s.start, 1.7)); s.mesh.visible = g > 0; s.mesh.geometry.setDrawRange(0, Math.floor(s.count * g / 6) * 6); }
+  for (const l of leaves){ const g = back(P(t, l.start, .8)); l.l.visible = g > 0; l.l.scale.setScalar(Math.max(g, 1e-3)); }
+  // lilies: wire mesh -> solid render
+  for (const f of lilies){
+    const w = eo(P(t, f.start, 1.6)), s = ease(P(t, f.start + 1.8, 1.4)), bt = t - f.boing;
+    const boing = bt < 1.5 ? 1 + .14 * Math.exp(-bt * 3.5) * Math.sin(bt * 16) : 1;
+    f.outer.visible = w > 0; f.g.scale.setScalar(Math.max(1e-3, (.4 + .6 * w) * boing * f.sc));
+    f.mat.opacity = s; const tr = s < 1; if (f.mat.transparent !== tr){ f.mat.transparent = tr; f.mat.needsUpdate = true; }
+    f.solids.forEach(m => m.visible = s > 0);
+    f.wire.opacity = w * (1 - s) * .75; f.ptsMat.opacity = w * (1 - s);
+    f.stamens.scale.setScalar(Math.max(1e-3, eo(P(t, f.start + 1.5, 1.4))));
+  }
+  const bp = back(P(t, 2.8, 1.4)); bud.visible = bp > 0; bud.scale.setScalar(Math.max(bp, 1e-3));
+  for (const f of fillers){ const g = back(P(t, f.start, .9)); f.g.visible = g > 0; f.g.scale.setScalar(Math.max(g, 1e-3)); }
+  // wrap
+  for (const sh of sheets){ const g = back(P(t, sh.start, .9)); sh.m.visible = g > 0; sh.m.scale.setScalar(Math.max(g, 1e-3)); }
+  const te = ease(P(t, 6.6, 1.2)); tube.visible = te > 0; tube.scale.set(1, Math.max(te, 1e-3), 1);
+  const re = P(t, 7.6, 1.4); ribbon.visible = re > 0; ribbon.scale.setScalar(Math.max(1e-3, 1.35 * back(clamp(re * 2))));
+  tails.forEach(m => m.geometry.setDrawRange(0, Math.max(24, Math.floor(m.geometry.index.count * eo(re) / 24) * 24)));
+  // ui
+  replayBtn.classList.toggle('show', t > 10);
+  if (t > 10.5 && !hintShown){ hintShown = true; hint.classList.add('show'); setTimeout(() => hint.classList.remove('show'), 5000); }
+  // hearts
+  for (let i = hearts.length - 1; i >= 0; i--){ const h = hearts[i], age = clock - h.born;
+    if (age > 1.6){ scene.remove(h.s); h.s.material.dispose(); hearts.splice(i, 1); continue; }
+    h.s.position.addScaledVector(h.v, dt); h.v.y -= dt * .6; h.s.material.opacity = 1 - age / 1.6; }
+}
+
+/* ---------- loop ---------- */
+let t0 = null, prev = performance.now(), running = false;
+function frame(now){
+  const dt = Math.min(.05, (now - prev) / 1000); prev = now; clock += dt;
+  if (t0 === null) t0 = now;
+  update(FREEZE !== null ? FREEZE : (now - t0) / 1000, dt);
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+function start(){ t0 = null; if (!running){ running = true; requestAnimationFrame(frame); } }
+
+const gate = document.getElementById('gate');
+if (FREEZE !== null){ gate.remove(); start(); }
+else window.__start = () => { gate.style.opacity = 0; setTimeout(() => gate.remove(), 1000); start(); };
+replayBtn.addEventListener('click', () => { hintShown = false; t0 = null; });
+</script>
+</body>
+</html>
