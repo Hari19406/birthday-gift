@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Birthday Lily Bouquet</title>
+<title>Happy Birthday Ahanah</title>
+<meta property="og:title" content="Happy Birthday Ahanah">
+<meta property="og:description" content="A little surprise for you 🎂">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;
@@ -300,11 +303,11 @@
       const N = an.frequencyBinCount, hz = ac.sampleRate / an.fftSize, bin = f => Math.max(1, Math.round(f / hz));
       const buf = new Float32Array(an.fftSize), db = new Float32Array(N), pw = new Float32Array(N), sm = new Float32Array(N);
       const b0 = bin(40), bLo = bin(400), bHi = bin(4000), bTon = bin(2000);
-      let acc = 0, last = performance.now(), base = 0.004, cool = 0, lvl = 0;
+      let acc = 0, last = performance.now(), t0 = last, base = 0.004, cool = 0, lvl = 0;
       mic.textContent = '🌬️ now blow gently at your phone…'; mic.disabled = true;
       (function listen(now){
-        an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v;
-        const rms = Math.sqrt(sum / buf.length), dt = now - last; last = now;
+        an.getFloatTimeDomainData(buf); let sum = 0; for (let i = buf.length - 1024; i < buf.length; i++) sum += buf[i] * buf[i];
+        const rms = Math.sqrt(sum / 1024), dt = now - last; last = now;
         an.getFloatFrequencyData(db);
         for (let i = 0; i < N; i++){ pw[i] = Math.pow(10, db[i] / 10); sm[i] += (pw[i] - sm[i]) * .35; }
         // a blow is rushing air: noisy (not a voice/music pitch), mostly low frequencies, steady
@@ -317,13 +320,14 @@
         }
         const rough = Math.sqrt(dev / (n || 1));
         const loud = rms > base * 2.2 + 0.012;
-        const hit = loud && lowRatio > .6 && rough < 4;
+        const hit = loud && rough < 8 && (lowRatio > .35 || rms > .15);
         if (!loud) base += (rms - base) * Math.min(1, dt / 1500);
         window.__mic = { rms, lowRatio, rough, hit };
         lvl += ((hit ? 1 : Math.min(.4, rms / (base * 2.2 + 0.012) * .4)) - lvl) * .3;
         mic.style.background = 'linear-gradient(90deg,rgba(255,150,190,.55) ' + Math.round(lvl * 100) + '%,rgba(255,255,255,.08) ' + Math.round(lvl * 100) + '%)';
         cool -= dt;
-        if (hit){ acc += dt; if (acc > 150 && cool <= 0){ acc = 0; cool = 1500; cake.querySelectorAll('.cdl:not(.out)').forEach(c => blow(c)); } }
+        if (!gate.classList.contains('tap') && now - t0 > 10000){ gate.classList.add('tap'); mic.textContent = "didn't hear it? just tap the candles"; }
+        if (hit){ acc += dt; if (acc > 300 && cool <= 0){ acc = 0; cool = 1500; cake.querySelectorAll('.cdl:not(.out)').forEach(c => blow(c)); } }
         else acc = Math.max(0, acc - dt * 2);
         if (cake.querySelector('.cdl:not(.out)')) requestAnimationFrame(listen);
         else { st.getTracks().forEach(t => t.stop()); ac.close(); }
